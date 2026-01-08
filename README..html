@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA Beauty Products | Plan de Negocios Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Playfair Display (Serif) & Lato (Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#FAF7F5',
+                            neutral: '#E7E5E4',
+                            accent: '#D6D3D1',
+                            dark: '#44403C',
+                            text: '#292524',
+                            gold: '#A8A29E'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6D3D1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A8A29E;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        .interactive-card {
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #44403C;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .order-step-num {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 2rem;
+            color: #D6D3D1;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Minimalist (Stone/Cream/Dark Grey) -->
+    <!-- Application Structure Plan: 
+         1. Hero: Impact visual with updated logo and direct CTA.
+         2. Identidad: Mission/Vision/Values tabs.
+         3. Estrategia: Goal timeline.
+         4. Análisis: Strength radar.
+         5. Operativa: Marketing Mix (Product, Place, Promo, Price).
+         6. Contacto: EXPLICIT order section. Step-by-step process focused on Instagram DM.
+         7. Finanzas: Budget overview.
+    -->
+    <!-- Visualization & Content Choices:
+         - Radar Chart: Internal Strengths.
+         - Bar Chart: Price Strategy.
+         - Order Flow: Step-based UI for conversion clarity.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-brand-light text-brand-text font-sans antialiased selection:bg-brand-dark selection:text-brand-light">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-brand-light/90 backdrop-blur-sm border-b border-brand-neutral transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center space-x-3">
+                    <div class="h-8 w-8 logo-placeholder rounded-full text-[10px] tracking-tighter" title="MA Logo">
+                        MA
+                    </div>
+                    <span class="font-serif text-lg font-bold tracking-widest text-brand-dark">MA BEAUTY</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <button onclick="scrollToSection('filosofia')" class="text-xs uppercase tracking-widest text-brand-dark hover:text-brand-gold transition-colors">Filosofía</button>
+                    <button onclick="scrollToSection('objetivos')" class="text-xs uppercase tracking-widest text-brand-dark hover:text-brand-gold transition-colors">Objetivos</button>
+                    <button onclick="scrollToSection('fortalezas')" class="text-xs uppercase tracking-widest text-brand-dark hover:text-brand-gold transition-colors">Fortalezas</button>
+                    <button onclick="scrollToSection('marketing')" class="text-xs uppercase tracking-widest text-brand-dark hover:text-brand-gold transition-colors">Estrategia</button>
+                    <button onclick="scrollToSection('contacto')" class="text-xs font-bold uppercase tracking-widest text-brand-dark border-b-2 border-brand-dark pb-1">Pedidos</button>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-brand-dark focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-light border-b border-brand-neutral">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="scrollToSection('filosofia')" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-dark hover:bg-brand-neutral">Filosofía</button>
+                <button onclick="scrollToSection('objetivos')" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-dark hover:bg-brand-neutral">Objetivos</button>
+                <button onclick="scrollToSection('fortalezas')" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-dark hover:bg-brand-neutral">Fortalezas</button>
+                <button onclick="scrollToSection('marketing')" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-dark hover:bg-brand-neutral">Estrategia</button>
+                <button onclick="scrollToSection('contacto')" class="block w-full text-left px-3 py-2 text-base font-medium text-brand-dark hover:bg-brand-neutral font-bold text-brand-gold">Haz tu Pedido</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')] bg-cover bg-center"></div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto fade-in-section">
+            <div class="mb-8 flex justify-center">
+                <div class="h-24 w-24 logo-placeholder rounded-full text-3xl tracking-tighter bg-white shadow-sm border-brand-accent">
+                    MA
+                </div>
+            </div>
+            <p class="text-sm md:text-base uppercase tracking-[0.3em] text-brand-dark mb-4">Plan de Negocios</p>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl text-brand-dark mb-6 leading-tight">MA Beauty<br><span class="italic font-light">Products</span></h1>
+            <div class="h-px w-24 bg-brand-dark mx-auto mb-8"></div>
+            <p class="font-serif text-xl md:text-2xl text-brand-dark/80 italic mb-10">"La elegancia de lo esencial"</p>
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-6">
+                <button onclick="scrollToSection('contacto')" class="px-8 py-3 bg-brand-dark text-white font-serif tracking-widest uppercase text-xs hover:bg-brand-text transition-all shadow-lg">Haz un Pedido</button>
+                <button onclick="scrollToSection('filosofia')" class="px-8 py-3 border border-brand-dark text-brand-dark font-serif tracking-widest uppercase text-xs hover:bg-brand-neutral transition-all">Ver Estrategia</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 1: Filosofía -->
+    <section id="filosofia" class="py-24 bg-brand-light fade-in-section">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-4xl text-brand-dark mb-4">Filosofía Institucional</h2>
+                <p class="text-brand-dark/70 max-w-2xl mx-auto">Nuestra identidad: Democratizar el lujo mediante la pureza artesanal.</p>
+            </div>
+            <div class="flex justify-center mb-12 border-b border-brand-neutral text-center">
+                <button onclick="switchTab('mision')" id="tab-mision" class="flex-1 md:flex-none px-6 md:px-12 py-4 text-xs uppercase tracking-widest font-bold text-brand-dark border-b-2 border-brand-dark focus:outline-none">Misión</button>
+                <button onclick="switchTab('vision')" id="tab-vision" class="flex-1 md:flex-none px-6 md:px-12 py-4 text-xs uppercase tracking-widest font-bold text-brand-dark/40 border-b-2 border-transparent hover:text-brand-dark transition-all focus:outline-none">Visión</button>
+                <button onclick="switchTab('valores')" id="tab-valores" class="flex-1 md:flex-none px-6 md:px-12 py-4 text-xs uppercase tracking-widest font-bold text-brand-dark/40 border-b-2 border-transparent hover:text-brand-dark transition-all focus:outline-none">Valores</button>
+            </div>
+            <div class="min-h-[250px] flex items-center justify-center">
+                <div id="content-mision" class="text-center max-w-3xl animate-fade-in"><p class="text-xl leading-relaxed text-brand-dark/80 font-serif italic">"Elevar la experiencia del consumidor ofreciendo productos artesanales de alto valor percibido con una propuesta elegante y accesible."</p></div>
+                <div id="content-vision" class="text-center max-w-3xl hidden animate-fade-in"><p class="text-xl leading-relaxed text-brand-dark/80 font-serif italic">"Ser la marca de referencia que transforma el cuidado cotidiano en un ritual de lujo y bienestar."</p></div>
+                <div id="content-valores" class="w-full hidden animate-fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-6 bg-white border border-brand-neutral/50 text-center"><h4 class="font-serif text-lg mb-2 uppercase tracking-wide">Minimalismo</h4><p class="text-xs text-brand-dark/60">"Menos es más" en estética e ingredientes.</p></div>
+                        <div class="p-6 bg-white border border-brand-neutral/50 text-center"><h4 class="font-serif text-lg mb-2 uppercase tracking-wide">Autenticidad</h4><p class="text-xs text-brand-dark/60">Procesos 100% hechos a mano con amor.</p></div>
+                        <div class="p-6 bg-white border border-brand-neutral/50 text-center"><h4 class="font-serif text-lg mb-2 uppercase tracking-wide">Elegancia</h4><p class="text-xs text-brand-dark/60">Refinamiento en cada detalle visual.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Objetivos -->
+    <section id="objetivos" class="py-24 bg-white fade-in-section">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="font-serif text-4xl text-brand-dark mb-6">Objetivos Estratégicos</h2>
+                    <div class="space-y-6">
+                        <div class="p-6 bg-brand-light border-l-4 border-brand-dark">
+                            <span class="text-[10px] uppercase tracking-widest font-bold text-brand-gold">Cualitativo</span>
+                            <p class="text-brand-dark mt-1 font-serif text-lg">Posicionar MA como una experiencia necesaria para un mejor día a día.</p>
+                        </div>
+                        <div class="p-6 bg-brand-light border-l-4 border-brand-dark">
+                            <span class="text-[10px] uppercase tracking-widest font-bold text-brand-gold">Cuantitativo</span>
+                            <p class="text-brand-dark mt-1 font-serif text-lg">Recuperar inversión inicial (RD$5,000) y duplicar visibilidad digital.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative pl-8 border-l-2 border-brand-neutral space-y-8">
+                    <div class="relative"><span class="absolute -left-[41px] h-5 w-5 rounded-full bg-brand-dark ring-4 ring-white"></span><h4 class="font-serif text-xl">Corto Plazo</h4><p class="text-sm text-brand-dark/60">Punto de equilibrio y lanzamiento oficial de marca.</p></div>
+                    <div class="relative"><span class="absolute -left-[41px] h-5 w-5 rounded-full bg-brand-accent ring-4 ring-white"></span><h4 class="font-serif text-xl">Mediano Plazo</h4><p class="text-sm text-brand-dark/60">Crecimiento de comunidad y optimización de stock.</p></div>
+                    <div class="relative"><span class="absolute -left-[41px] h-5 w-5 rounded-full bg-brand-neutral ring-4 ring-white"></span><h4 class="font-serif text-xl">Largo Plazo</h4><p class="text-sm text-brand-dark/60">Expansión de línea y logística nacional.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Fortalezas -->
+    <section id="fortalezas" class="py-24 bg-brand-light fade-in-section">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12"><h2 class="font-serif text-4xl text-brand-dark mb-4">Análisis de Capacidades</h2></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-6 shadow-sm"><h4 class="font-serif text-lg mb-2">Diseño</h4><p class="text-xs text-brand-dark/60 text-justify">Identidad minimalista que destaca frente a lo comercial.</p></div>
+                    <div class="bg-white p-6 shadow-sm"><h4 class="font-serif text-lg mb-2">Calidad</h4><p class="text-xs text-brand-dark/60 text-justify">Supervisión individual de cada unidad artesanal.</p></div>
+                    <div class="bg-white p-6 shadow-sm"><h4 class="font-serif text-lg mb-2">Agilidad</h4><p class="text-xs text-brand-dark/60 text-justify">Modelo de gestión eficiente y directo.</p></div>
+                    <div class="bg-white p-6 shadow-sm"><h4 class="font-serif text-lg mb-2">Relación</h4><p class="text-xs text-brand-dark/60 text-justify">Trato personalizado que genera confianza real.</p></div>
+                </div>
+                <div class="bg-white p-4 rounded shadow-lg h-80 flex items-center justify-center">
+                    <div class="chart-container"><canvas id="swotChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Marketing Mix -->
+    <section id="marketing" class="py-24 bg-white fade-in-section">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="font-serif text-4xl text-brand-dark mb-12 text-center">Estrategia Operativa</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 bg-brand-light border border-brand-neutral">
+                    <h3 class="font-serif text-xl mb-4 border-b pb-2">Producto</h3>
+                    <p class="text-sm text-brand-dark/70">Artesanía pura con empaque minimalista. Fórmulas exclusivas enfocadas en resultados reales y estética elevada.</p>
+                </div>
+                <div class="p-8 bg-brand-light border border-brand-neutral">
+                    <h3 class="font-serif text-xl mb-4 border-b pb-2">Precio</h3>
+                    <p class="text-sm text-brand-dark/70 mb-4">Arquitectura de precios inclusiva: desde RD$100 para entrada hasta RD$800+ para kits premium.</p>
+                    <div class="h-32"><canvas id="priceChart"></canvas></div>
+                </div>
+                <div class="p-8 bg-brand-light border border-brand-neutral">
+                    <h3 class="font-serif text-xl mb-4 border-b pb-2">Promoción</h3>
+                    <p class="text-sm text-brand-dark/70">Instagram como centro de gravedad. Contenido visual de alta calidad que cuenta la historia detrás de cada lote.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: CONTACTO Y PEDIDOS (NUEVA) -->
+    <section id="contacto" class="py-24 bg-brand-dark text-brand-light fade-in-section overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 relative">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-4xl mb-4">Pedidos & Contacto</h2>
+                <div class="h-px w-24 bg-brand-accent mx-auto mb-6"></div>
+                <p class="text-white/60 max-w-xl mx-auto uppercase tracking-widest text-[10px] font-bold">Canal Exclusivo de Venta</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Order Instructions -->
+                <div>
+                    <h3 class="font-serif text-3xl mb-8 italic">¿Cómo hacer tu pedido?</h3>
+                    <div class="space-y-10">
+                        <div class="flex items-start space-x-6">
+                            <span class="order-step-num">01</span>
+                            <div>
+                                <h4 class="font-serif text-xl mb-1">Explora el Catálogo</h4>
+                                <p class="text-sm text-white/50">Visita nuestro feed de Instagram para ver los productos disponibles y sus beneficios.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-6">
+                            <span class="order-step-num">02</span>
+                            <div>
+                                <h4 class="font-serif text-xl mb-1">Escríbenos por DM</h4>
+                                <p class="text-sm text-white/50">Envíanos un mensaje directo con los productos que deseas. Te confirmaremos disponibilidad al instante.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-6">
+                            <span class="order-step-num">03</span>
+                            <div>
+                                <h4 class="font-serif text-xl mb-1">Recibe y Brilla</h4>
+                                <p class="text-sm text-white/50">Coordinamos la entrega personal y el pago. ¡Listo para elevar tu rutina!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to Action Card -->
+                <div class="bg-brand-light p-10 text-brand-dark text-center shadow-2xl border-t-8 border-brand-gold">
+                    <div class="mb-6 flex justify-center">
+                        <div class="h-16 w-16 logo-placeholder rounded-full text-xl tracking-tighter border-brand-dark">MA</div>
+                    </div>
+                    <h4 class="font-serif text-2xl mb-4 italic">Estamos a un mensaje de distancia</h4>
+                    <p class="text-sm text-brand-dark/70 mb-10 leading-relaxed">
+                        No procesamos pedidos por otras vías para garantizarte una atención 100% personalizada y segura.
+                    </p>
+                    <a href="Https://www.instagram.com/ma.beautyproduts?igsh=NjE4a2xwNWZ6a2Ns&utm_source=qres" target="_blank" class="block w-full py-4 bg-brand-dark text-white uppercase tracking-[0.2em] text-xs font-bold hover:bg-brand-text transition-all">
+                        Ir a Instagram Direct
+                    </a>
+                    <p class="text-[10px] mt-4 text-brand-dark/40 uppercase tracking-widest">@ma.beautyproduts</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-light py-16 border-t border-brand-neutral">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex flex-col items-center md:items-start mb-8 md:mb-0">
+                <span class="font-serif text-2xl font-bold tracking-widest text-brand-dark">MA BEAUTY</span>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-brand-dark/40 mt-2">República Dominicana</p>
+            </div>
+            <div class="flex space-x-12">
+                <button onclick="scrollToSection('filosofia')" class="text-[10px] uppercase tracking-widest text-brand-dark hover:text-brand-gold">Estrategia</button>
+                <button onclick="scrollToSection('contacto')" class="text-[10px] uppercase tracking-widest text-brand-dark hover:text-brand-gold">Pedidos</button>
+                <a href="Https://www.instagram.com/ma.beautyproduts?igsh=NjE4a2xwNWZ6a2Ns&utm_source=qres" target="_blank" class="text-[10px] uppercase tracking-widest text-brand-dark font-bold">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            window.scrollTo({ top: (element.getBoundingClientRect().top + window.pageYOffset) - 80, behavior: 'smooth' });
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+        function switchTab(tabName) {
+            ['mision', 'vision', 'valores'].forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.replace('text-brand-dark', 'text-brand-dark/40');
+                document.getElementById(`tab-${t}`).classList.replace('border-brand-dark', 'border-transparent');
+            });
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.replace('text-brand-dark/40', 'text-brand-dark');
+            document.getElementById(`tab-${tabName}`).classList.replace('border-transparent', 'border-brand-dark');
+        }
+        const observer = new IntersectionObserver((e) => e.forEach(en => en.isIntersecting && en.target.classList.add('is-visible')), { threshold: 0.1 });
+        document.querySelectorAll('.fade-in-section').forEach(s => observer.observe(s));
+        document.addEventListener('DOMContentLoaded', function() {
+            new Chart(document.getElementById('swotChart').getContext('2d'), {
+                type: 'radar',
+                data: { labels: ['Visión', 'Calidad', 'Diseño', 'Trato'], datasets: [{ data: [10, 10, 9, 10], backgroundColor: 'rgba(214, 211, 209, 0.3)', borderColor: '#44403C', borderWidth: 1 }] },
+                options: { maintainAspectRatio: false, scales: { r: { pointLabels: { font: { family: '"Playfair Display"', size: 10 } }, ticks: { display: false, max: 10 } } }, plugins: { legend: { display: false } } }
+            });
+            new Chart(document.getElementById('priceChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: ['Low', 'Mid', 'Premium'], datasets: [{ data: [100, 450, 800], backgroundColor: '#44403C' }] },
+                options: { maintainAspectRatio: false, indexAxis: 'y', scales: { x: { display: false }, y: { grid: { display: false }, ticks: { font: { family: '"Lato"', size: 10 } } } }, plugins: { legend: { display: false } } }
+            });
+        });
+    </script>
+</body>
+</html>
